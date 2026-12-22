@@ -6,6 +6,10 @@ use std::{future::Future, pin::Pin};
 type RepositoryFuture<'a, E> =
     Pin<Box<dyn Future<Output = Result<Value, E>> + Send + 'a>>;
 
+/// Adapts any native CRUD service to the Nest HTTP error contract.
+/// Keeps the underlying repository and its transaction/read policy intact.
+pub struct HttpCrudService<T>(pub T);
+
 // Keep the object-safe repository bridge and the two static contracts in sync.
 // Bulk requests stay typed throughout dispatch.
 macro_rules! operations {
@@ -55,6 +59,12 @@ macro_rules! operations {
                     let value = repo.$call(request, $($arg)?).await?;
                     self.present(CrudActions::$action, value)
                 }
+            })+
+        }
+
+        impl<T: NativeCrudService + 'static> BaseCrudService<nest_core::HttpError> for HttpCrudService<T> {
+            $(async fn $method(&self, request: PreparedCrudRequest, $($arg: $body)?) -> Result<Value, nest_core::HttpError> {
+                NativeCrudService::$method(&self.0, request, $($arg)?).await.map_err(Into::into)
             })+
         }
 

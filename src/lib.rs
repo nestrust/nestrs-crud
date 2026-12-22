@@ -39,7 +39,11 @@ pub use util::*;
 #[cfg(feature = "native-http")]
 mod base_crud_service;
 #[cfg(feature = "native-http")]
-pub use base_crud_service::{BaseCrudService, CrudRepository};
+pub use base_crud_service::{BaseCrudService, CrudRepository, HttpCrudService};
+#[cfg(feature = "native-http")]
+mod aggregate;
+#[cfg(feature = "native-http")]
+pub use aggregate::{AggregateService, AggregateStore, CrudInput};
 #[cfg(feature = "native-http")]
 mod port_crud_service;
 #[cfg(feature = "native-http")]

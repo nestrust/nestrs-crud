@@ -11,7 +11,7 @@ type Task<E> = Pin<Box<dyn Future<Output = Result<Value, E>> + Send>>;
 type Read<E> = Box<dyn Fn(PreparedCrudRequest) -> Task<E> + Send + Sync>;
 type Write<E> = Box<dyn Fn(PreparedCrudRequest, Value) -> Task<E> + Send + Sync>;
 
-fn encode<T: Serialize, E: From<CrudHttpException>>(value: T) -> Result<Value, E> {
+pub(crate) fn encode<T: Serialize, E: From<CrudHttpException>>(value: T) -> Result<Value, E> {
     serde_json::to_value(value).map_err(|_| {
         CrudHttpException {
             status: 500,

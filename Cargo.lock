@@ -829,7 +829,7 @@ dependencies = [
 
 [[package]]
 name = "nestrs-crud"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "indexmap",
  "nestrs-class-transformer",

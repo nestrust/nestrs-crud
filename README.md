@@ -162,3 +162,17 @@ extracts route keys, invokes each supplied DTO decoder, serializes results,
 and maps absent records. Unbound operations including bulk insert return
 405. A multi-row write must be atomic in the underlying store. See the
 tests in `src/port_crud_service.rs` for a complete binding.
+
+### Native HTTP providers
+
+With `native-http`, `HttpCrudService(rows)` converts a native service's CRUD
+exceptions to Nest HTTP errors for all eight actions. Inject one repository
+and expose it through `BaseCrudService::repository`. Overrides call the
+corresponding `base_*` method. Use the ORM provider directly for standard entities.
+
+For a transactional aggregate, implement `AggregateStore` on its data adapter and
+construct `AggregateService::new(store)` once. Its defaults resolve route keys,
+page results, translate missing records and reject unsupported operations.
+A shared `save` transaction receives `None` on insert and the route key on PATCH.
+Decode the input with `CrudInput::decode` and the resource's DTO validator.
+See the tested example in [aggregate.rs](src/aggregate.rs).
